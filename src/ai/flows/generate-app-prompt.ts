@@ -4,12 +4,12 @@ import { generateObject } from '@/ai/ollama/client';
 import { z } from 'zod';
 
 const GenerateAppPromptInputSchema = z.object({
-  appDescription: z.string().describe('A high-level description of the desired application.'),
+  appDescription: z.string().min(1).max(4000).describe('A high-level description of the desired application.'),
 });
 export type GenerateAppPromptInput = z.infer<typeof GenerateAppPromptInputSchema>;
 
 const GenerateAppPromptOutputSchema = z.object({
-  prompt: z.string().describe('A detailed prompt for creating the app based on the user description.'),
+  prompt: z.string().min(1).max(8000).describe('A detailed prompt for creating the app based on the user description.'),
 });
 export type GenerateAppPromptOutput = z.infer<typeof GenerateAppPromptOutputSchema>;
 

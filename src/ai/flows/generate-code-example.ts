@@ -4,14 +4,14 @@ import { generateObject } from '@/ai/ollama/client';
 import { z } from 'zod';
 
 const GenerateCodeExampleInputSchema = z.object({
-  prompt: z.string().describe('The detailed application prompt.'),
-  features: z.array(z.string()).describe('A list of key features for the application.'),
+  prompt: z.string().min(1).max(10000).describe('The detailed application prompt.'),
+  features: z.array(z.string().min(1).max(200)).min(1).max(25).describe('A list of key features for the application.'),
 });
 export type GenerateCodeExampleInput = z.infer<typeof GenerateCodeExampleInputSchema>;
 
 const GenerateCodeExampleOutputSchema = z.object({
-  componentCode: z.string().describe('The generated React component code as a string.'),
-  componentName: z.string().describe('The name of the generated component, e.g., "RecipeCard.tsx".'),
+  componentCode: z.string().min(1).max(20000).describe('The generated React component code as a string.'),
+  componentName: z.string().min(1).max(120).describe('The name of the generated component, e.g., "RecipeCard.tsx".'),
 });
 export type GenerateCodeExampleOutput = z.infer<typeof GenerateCodeExampleOutputSchema>;
 

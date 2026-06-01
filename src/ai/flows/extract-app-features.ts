@@ -4,12 +4,12 @@ import { generateObject } from '@/ai/ollama/client';
 import { z } from 'zod';
 
 const ExtractAppFeaturesInputSchema = z.object({
-  prompt: z.string().describe('The application prompt to analyze.'),
+  prompt: z.string().min(1).max(6000).describe('The application prompt to analyze.'),
 });
 export type ExtractAppFeaturesInput = z.infer<typeof ExtractAppFeaturesInputSchema>;
 
 const ExtractAppFeaturesOutputSchema = z.object({
-  features: z.array(z.string()).describe('The key features extracted from the application prompt.'),
+  features: z.array(z.string().min(1).max(200)).min(1).max(25).describe('The key features extracted from the application prompt.'),
 });
 export type ExtractAppFeaturesOutput = z.infer<typeof ExtractAppFeaturesOutputSchema>;
 

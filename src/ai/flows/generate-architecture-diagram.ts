@@ -5,13 +5,13 @@ import { toRenderableArchitectureMermaid } from '@/lib/mermaid/architecture';
 import { z } from 'zod';
 
 const GenerateArchitectureDiagramInputSchema = z.object({
-  features: z.array(z.string()).describe('A list of key features for the application.'),
-  appDescription: z.string().optional().describe('The original application description or name, used for safer fallback diagrams.'),
+  features: z.array(z.string().min(1).max(200)).min(1).max(25).describe('A list of key features for the application.'),
+  appDescription: z.string().min(1).max(4000).optional().describe('The original application description or name, used for safer fallback diagrams.'),
 });
 export type GenerateArchitectureDiagramInput = z.infer<typeof GenerateArchitectureDiagramInputSchema>;
 
 const GenerateArchitectureDiagramOutputSchema = z.object({
-  mermaidDefinition: z.string().describe('A valid Mermaid diagram definition string.'),
+  mermaidDefinition: z.string().min(1).max(4000).describe('A valid Mermaid diagram definition string.'),
 });
 export type GenerateArchitectureDiagramOutput = z.infer<typeof GenerateArchitectureDiagramOutputSchema>;
 

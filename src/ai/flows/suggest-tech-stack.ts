@@ -4,18 +4,18 @@ import { generateObject } from '@/ai/ollama/client';
 import { z } from 'zod';
 
 const SuggestTechStackInputSchema = z.object({
-  features: z.array(z.string()).describe('A list of key features for the application.'),
+  features: z.array(z.string().min(1).max(200)).min(1).max(25).describe('A list of key features for the application.'),
 });
 export type SuggestTechStackInput = z.infer<typeof SuggestTechStackInputSchema>;
 
 const TechSuggestionSchema = z.object({
-  category: z.string().describe("The category of the technology (e.g., 'Frontend Framework', 'Database', 'Authentication')."),
-  name: z.string().describe("The name of the suggested technology."),
-  reason: z.string().describe("A brief reason why this technology is a good fit for the given features."),
+  category: z.string().min(1).max(120).describe("The category of the technology (e.g., 'Frontend Framework', 'Database', 'Authentication')."),
+  name: z.string().min(1).max(160).describe("The name of the suggested technology."),
+  reason: z.string().min(1).max(1000).describe("A brief reason why this technology is a good fit for the given features."),
 });
 
 const SuggestTechStackOutputSchema = z.object({
-  stack: z.array(TechSuggestionSchema).describe('A list of technology suggestions.'),
+  stack: z.array(TechSuggestionSchema).min(1).max(15).describe('A list of technology suggestions.'),
 });
 export type SuggestTechStackOutput = z.infer<typeof SuggestTechStackOutputSchema>;
 export type TechSuggestion = z.infer<typeof TechSuggestionSchema>;

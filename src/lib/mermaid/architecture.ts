@@ -5,7 +5,7 @@ export interface ArchitectureDiagramContext {
 
 const MERMAID_FENCE_RE = /```(?:mermaid)?\s*([\s\S]*?)```/i;
 const SAFE_HEADER_RE = /^(flowchart|graph)\s+(TD|TB|BT|LR|RL)$/i;
-const SAFE_EDGE_RE = /^([A-Z][A-Z0-9]*)\["([^"\n]+)"\]\s*-->\s*([A-Z][A-Z0-9]*)\["([^"\n]+)"\]$/;
+const SAFE_EDGE_RE = /^([A-Za-z_][A-Za-z0-9_]*)\["([^"\n]+)"\]\s*-->\s*([A-Za-z_][A-Za-z0-9_]*)\["([^"\n]+)"\]$/;
 
 function sanitizeLabel(value: string): string {
   return value.replace(/[`"]/g, "'").replace(/\s+/g, ' ').trim().slice(0, 72);
