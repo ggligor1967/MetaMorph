@@ -10,6 +10,7 @@ import { suggestTechStack, TechSuggestion } from '@/ai/flows/suggest-tech-stack'
 import { benchmarkCompetitors, CompetitorAnalysis } from '@/ai/flows/benchmark-competitors';
 import { generateDocumentationPlan, GenerateDocumentationPlanOutput } from '@/ai/flows/generate-documentation-plan';
 import { generateArchitectureDiagram } from '@/ai/flows/generate-architecture-diagram';
+
 import { analyzePerformance, AnalyzePerformanceOutput } from '@/ai/flows/analyze-performance';
 import { useToast } from "@/hooks/use-toast";
 
@@ -64,7 +65,7 @@ interface MetaMorphContextType {
   suggestedStack: TechSuggestion[];
   docPlan: GenerateDocumentationPlanOutput | null;
   performanceReport: AnalyzePerformanceOutput | null;
-  architectureDiagramUrl: string | null;
+  architectureDiagramMermaid: string | null;
   diagramGenerationError: boolean;
   promptHistory: string[];
   isGeneratingPrompt: boolean;
@@ -110,7 +111,7 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
   const [suggestedStack, setSuggestedStack] = useState<TechSuggestion[]>(FALLBACK_STACK);
   const [docPlan, setDocPlan] = useState<GenerateDocumentationPlanOutput | null>(null);
   const [performanceReport, setPerformanceReport] = useState<AnalyzePerformanceOutput | null>(null);
-  const [architectureDiagramUrl, setArchitectureDiagramUrl] = useState<string | null>(null);
+  const [architectureDiagramMermaid, setArchitectureDiagramMermaid] = useState<string | null>(null);
   const [diagramGenerationError, setDiagramGenerationError] = useState(false);
   const [promptHistory, setPromptHistory] = useState<string[]>([]);
 
@@ -268,7 +269,7 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     setDiagramGenerationError(false);
     try {
       const result = await generateArchitectureDiagram({ features: extractedFeatures });
-      setArchitectureDiagramUrl(result.diagramUrl);
+      setArchitectureDiagramMermaid(result.mermaidDefinition);
       setCompletedSteps(prev => new Set(prev).add(6));
       toast({ title: "Diagram Generated!", description: "Architecture diagram has been created." });
     } catch (error) {
@@ -440,7 +441,7 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     setSuggestedStack(FALLBACK_STACK);
     setDocPlan(null);
     setPerformanceReport(null);
-    setArchitectureDiagramUrl(null);
+    setArchitectureDiagramMermaid(null);
     setDiagramGenerationError(false);
     setExampleComponentCode(FALLBACK_COMPONENT_CODE);
     setExampleComponentName('DefaultCard.tsx');
@@ -494,7 +495,7 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     suggestedStack,
     docPlan,
     performanceReport,
-    architectureDiagramUrl,
+    architectureDiagramMermaid,
     diagramGenerationError,
     promptHistory,
     isGeneratingPrompt,

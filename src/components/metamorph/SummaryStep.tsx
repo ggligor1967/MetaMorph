@@ -5,14 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { CheckCircle, Lightbulb, ListChecks, LayoutTemplate, Cpu, FileCode2, Copy, UserCheck, Scale, Check, X, Shield, Gauge, Smile, BookCopy, Share2, Rocket, Printer, Download, ChevronDown } from "lucide-react";
+import { CheckCircle, Lightbulb, ListChecks, LayoutTemplate, Cpu, FileCode2, Copy, UserCheck, Scale, Check, X, Shield, Gauge, Smile, BookCopy, Share2, Rocket, Printer, Download, ChevronDown, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { LucideIcon } from 'lucide-react';
 import { useMetaMorph } from "@/context/MetaMorphContext";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Image from "next/image";
+import MermaidDiagram from './MermaidDiagram';
 
 
 const SummarySection = ({ title, icon: Icon, children, className }: { title: string; icon: LucideIcon; children: React.ReactNode, className?: string }) => (
@@ -36,7 +36,7 @@ const SummaryStep = () => {
     extractedFeatures,
     userStories,
     competitorReport,
-    architectureDiagramUrl,
+    architectureDiagramMermaid,
     suggestedStack,
     docPlan,
     performanceReport,
@@ -51,7 +51,7 @@ const SummaryStep = () => {
         extractedFeatures,
         userStories,
         competitorReport,
-        architectureDiagramUrl,
+        architectureDiagramMermaid,
         suggestedStack,
         docPlan,
         performanceReport,
@@ -253,16 +253,10 @@ const SummaryStep = () => {
           </SummarySection>
         )}
         
-        {architectureDiagramUrl && (
+        {architectureDiagramMermaid && (
           <SummarySection title="Architecture Diagram" icon={Share2} className="md:col-span-2">
-            <div className="w-full aspect-video relative rounded-md overflow-hidden border">
-              <Image 
-                src={architectureDiagramUrl}
-                alt="Generated Architecture Diagram"
-                layout="fill"
-                objectFit="contain"
-                className="bg-muted/30"
-              />
+            <div className="w-full border rounded-md p-4 bg-muted/30 overflow-auto">
+              <MermaidDiagram definition={architectureDiagramMermaid} className="w-full" />
             </div>
           </SummarySection>
         )}

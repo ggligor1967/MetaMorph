@@ -1,25 +1,11 @@
-
 'use server';
 
-/**
- * @fileOverview Generates a performance analysis and optimization report.
- *
- * - analyzePerformance - A function that handles the performance analysis.
- * - AnalyzePerformanceInput - The input type for the function.
- * - AnalyzePerformanceOutput - The return type for the function.
- */
-import { genkit } from 'genkit';
-import { googleAI } from '@genkit-ai/googleai';
+import { generateObject } from '@/ai/ollama/client';
 import { z } from 'zod';
-
-const ai = genkit({
-  plugins: [googleAI()],
-  enableTracing: true,
-});
 
 const RecommendationSchema = z.object({
   recommendation: z.string().describe("A specific, actionable recommendation."),
-  justification: z.string().describe("The reasoning behind the recommendation, tied to the app's features."),
+  justification: z.string().describe("The reasoning behind the recommendation."),
 });
 
 const AnalyzePerformanceInputSchema = z.object({
@@ -31,60 +17,28 @@ export type AnalyzePerformanceInput = z.infer<typeof AnalyzePerformanceInputSche
 const AnalyzePerformanceOutputSchema = z.object({
   loadingSpeed: z.object({
     analysis: z.string().describe("Analysis of potential loading speed bottlenecks."),
-    recommendations: z.array(RecommendationSchema).describe("Recommendations for improving loading speed."),
+    recommendations: z.array(RecommendationSchema),
   }),
   resourceConsumption: z.object({
     analysis: z.string().describe("Analysis of potential high resource consumption areas."),
-    recommendations: z.array(RecommendationSchema).describe("Recommendations for optimizing resource usage."),
+    recommendations: z.array(RecommendationSchema),
   }),
   uiLatency: z.object({
-    analysis: z.string().describe("Analysis of potential sources of UI latency or slow interactions."),
-    recommendations: z.array(RecommendationSchema).describe("Recommendations for improving UI responsiveness."),
+    analysis: z.string().describe("Analysis of potential sources of UI latency."),
+    recommendations: z.array(RecommendationSchema),
   }),
   finalReportSummary: z.string().describe("A high-level summary of the performance audit."),
 });
 export type AnalyzePerformanceOutput = z.infer<typeof AnalyzePerformanceOutputSchema>;
 
 export async function analyzePerformance(input: AnalyzePerformanceInput): Promise<AnalyzePerformanceOutput> {
-  return analyzePerformanceFlow(input);
-}
+  return generateObject(AnalyzePerformanceOutputSchema, `You are a Senior Performance Engineer. Analyze the application for: loading speed, resource consumption, and UI latency. Provide analysis and actionable recommendations for each area, plus a final summary.
 
-const prompt = ai.definePrompt({
-  name: 'analyzePerformancePrompt',
-  model: googleAI.model('gemini-1.5-flash'),
-  input: {schema: AnalyzePerformanceInputSchema},
-  output: {schema: AnalyzePerformanceOutputSchema},
-  prompt: `You are a Senior Performance Engineer, tasked with analyzing a conceptual application based on its features and a sample code component.
+Key Features:
+${input.features.map(f => `- ${f}`).join('\n')}
 
-Your goal is to provide a comprehensive performance audit and optimization report. The report should be broken down into three main sections:
-1.  **Loading Speed**: Analyze potential bottlenecks related to initial page load, asset loading, and bundle size.
-2.  **Resource Consumption**: Analyze how the app might consume resources like memory and CPU, especially concerning the provided features.
-3.  **UI Latency**: Analyze potential issues with user interaction responsiveness, animations, and data fetching that could lead to a laggy UI.
-
-For each section, provide a brief analysis and a list of specific, actionable recommendations with justifications. Finally, provide a high-level summary of your findings.
-
-**Application Context:**
-
-**Key Features:**
-{{#each features}}
-- {{{this}}}
-{{/each}}
-
-**Example Component Code:**
+Example Component Code:
 \`\`\`tsx
-{{{componentCode}}}
-\`\`\`
-`,
-});
-
-const analyzePerformanceFlow = ai.defineFlow(
-  {
-    name: 'analyzePerformanceFlow',
-    inputSchema: AnalyzePerformanceInputSchema,
-    outputSchema: AnalyzePerformanceOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
+${input.componentCode}
+\`\`\``);
+}
