@@ -1,5 +1,7 @@
-# ARCHIVED — Firebase App Hosting config. No longer used.
-# App now runs locally via Ollama. See .env.example for configuration.
+# ARCHIVED / DEPRECATED — Firebase App Hosting config from the pre-migration setup.
+# This file is not used by the current MetaMorph runtime.
+# The app now runs as a Next.js application and routes AI requests through the
+# Ollama-compatible endpoint configured in .env / .env.example.
 #
 # Original content kept for reference:
 # runConfig:

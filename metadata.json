@@ -1,4 +1,4 @@
 {
-  "name": "studio-3975904217",
-  "description": "App imported from Firebase Studio"
+  "name": "MetaMorph",
+  "description": "AI blueprint generator routed through an Ollama-compatible endpoint"
 }
