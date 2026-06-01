@@ -1,10 +1,12 @@
 'use server';
 
 import { generateText } from '@/ai/ollama/client';
+import { toRenderableArchitectureMermaid } from '@/lib/mermaid/architecture';
 import { z } from 'zod';
 
 const GenerateArchitectureDiagramInputSchema = z.object({
   features: z.array(z.string()).describe('A list of key features for the application.'),
+  appDescription: z.string().optional().describe('The original application description or name, used for safer fallback diagrams.'),
 });
 export type GenerateArchitectureDiagramInput = z.infer<typeof GenerateArchitectureDiagramInputSchema>;
 
@@ -17,17 +19,26 @@ export async function generateArchitectureDiagram(input: GenerateArchitectureDia
   const text = await generateText(`Generate a Mermaid flowchart diagram for an application with these features:
 ${input.features.map(f => `- ${f}`).join('\n')}
 
-Use "graph LR" or "graph TD" syntax. Show the main user, the app system, and any external services.
-Keep it simple: 4-8 nodes maximum. Return ONLY the raw Mermaid syntax, no markdown fences, no explanation.`);
+Application context:
+${input.appDescription?.trim() || 'No app description provided.'}
 
-  return { mermaidDefinition: extractMermaid(text) };
-}
+Return ONLY Mermaid syntax using this exact safe structure:
+flowchart TD
+A["User"] --> B["App Name"]
+B["App Name"] --> C["Feature One"]
 
-function extractMermaid(raw: string): string {
-  const fenced = raw.match(/```(?:mermaid)?\s*([\s\S]+?)```/);
-  if (fenced) return fenced[1].trim();
-  const lines = raw.trim().split('\n');
-  const start = lines.findIndex(l => /^(graph|flowchart|sequenceDiagram|classDiagram)/i.test(l.trim()));
-  if (start >= 0) return lines.slice(start).join('\n').trim();
-  return raw.trim();
+Rules:
+- Use flowchart TD only.
+- Put exactly one edge per line.
+- Use node ids like A, B, C, D (uppercase letters or digits only).
+- Every node label must be wrapped like ["Label Text"].
+- Show the user, the main app, and 3-4 important capabilities.
+- Do not use markdown fences, explanations, subgraphs, styling, or C4 syntax.`);
+
+  return {
+    mermaidDefinition: toRenderableArchitectureMermaid(text, {
+      appDescription: input.appDescription,
+      features: input.features,
+    }),
+  };
 }
