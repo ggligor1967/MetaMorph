@@ -156,9 +156,9 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [generatedPrompt]);
 
-  const handleApiError = useCallback((error: any, genericMessage: string) => {
+  const handleApiError = useCallback((error: unknown, genericMessage: string) => {
     console.error(genericMessage, error);
-    const errorMessage = typeof error.message === 'string' ? error.message : '';
+    const errorMessage = error instanceof Error ? error.message : '';
     
     if (errorMessage.includes('429')) {
       toast({ 
@@ -268,7 +268,10 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     setIsGeneratingDiagram(true);
     setDiagramGenerationError(false);
     try {
-      const result = await generateArchitectureDiagram({ features: extractedFeatures });
+      const result = await generateArchitectureDiagram({
+        features: extractedFeatures,
+        appDescription,
+      });
       setArchitectureDiagramMermaid(result.mermaidDefinition);
       setCompletedSteps(prev => new Set(prev).add(6));
       toast({ title: "Diagram Generated!", description: "Architecture diagram has been created." });
@@ -279,7 +282,7 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setIsGeneratingDiagram(false);
     }
-  }, [extractedFeatures, toast, handleApiError]);
+  }, [appDescription, extractedFeatures, toast, handleApiError]);
 
   const handleSuggestStack = useCallback(async () => {
     if (extractedFeatures.length === 0) {
@@ -423,12 +426,34 @@ export const MetaMorphProvider = ({ children }: { children: ReactNode }) => {
   }, [currentStep, completedSteps, toast, handleGenerateCodeExample, handleGenerateUserStories, handleSuggestStack, handleGenerateDiagram, handleGenerateDocPlan, handleGeneratePerformanceReport, isGeneratingCode, isGeneratingStack, isGeneratingUserStories, isGeneratingDiagram, isGeneratingDocPlan, isGeneratingPerformanceReport]);
 
   const prevStep = useCallback(() => setCurrentStep((prev) => Math.max(prev - 1, 1)), []);
+
+      const ensureStepData = useCallback((step: number) => {
+        if (step === 3 && !completedSteps.has(3) && !isGeneratingUserStories) {
+          void handleGenerateUserStories();
+        }
+        if (step === 6 && !completedSteps.has(6) && !isGeneratingDiagram) {
+          void handleGenerateDiagram();
+        }
+        if (step === 7 && !completedSteps.has(7) && !isGeneratingStack) {
+          void handleSuggestStack();
+        }
+        if (step === 8 && !completedSteps.has(8) && !isGeneratingCode) {
+          void handleGenerateCodeExample();
+        }
+        if (step === 9 && !completedSteps.has(9) && !isGeneratingDocPlan) {
+          void handleGenerateDocPlan();
+        }
+        if (step === 10 && !completedSteps.has(10) && !isGeneratingPerformanceReport) {
+          void handleGeneratePerformanceReport();
+        }
+      }, [completedSteps, handleGenerateCodeExample, handleGenerateDiagram, handleGenerateDocPlan, handleGeneratePerformanceReport, handleGenerateUserStories, handleSuggestStack, isGeneratingCode, isGeneratingDiagram, isGeneratingDocPlan, isGeneratingPerformanceReport, isGeneratingStack, isGeneratingUserStories]);
   
-  const goToStep = useCallback((step: number) => {
+      const goToStep = useCallback((step: number) => {
     if (completedSteps.has(step - 1) && step !== currentStep) {
       setCurrentStep(step);
+          ensureStepData(step);
     }
-  }, [completedSteps, currentStep]);
+      }, [completedSteps, currentStep, ensureStepData]);
 
   const resetApp = useCallback(() => {
     setCurrentStep(1);
